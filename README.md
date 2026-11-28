@@ -1,8 +1,17 @@
 # BAWEGA
 
-A terminal GPU monitor and OverdriveN tuner for AMD Radeon RX Vega 64/56 cards on Windows, written in Rust.
+A terminal GPU monitor and OverdriveN tuner for AMD Radeon Vega 64/56 cards on Windows, written in Rust.
 
 It talks directly to AMD's Adrenalin driver (`atiadlxx.dll`) so you can monitor temps, power, clocks, and fan curves in real time, tweak P-states and limits, or apply saved profiles from the command line without opening Adrenalin or OverdriveNTool.
+
+You can also use this tool in conjunction with windows Task Scheduler to create a task that will auto apply a profile at windows startup (or however you want to do that) since the tool has a CLI.
+
+## Disclaimer
+> Use at your own risk. 
+
+> The creator of this program is not responsible for any possible damage that may result when using this software. 
+
+> Overclocking and Undervolting should only be done by people who understand what they are doing and the risks involved.
 
 ## Features
 
