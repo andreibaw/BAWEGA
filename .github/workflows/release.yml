@@ -1,0 +1,28 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Upload bawega.exe to GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: target/release/bawega.exe
+          fail_on_unmatched_files: true
+          generate_release_notes: true
