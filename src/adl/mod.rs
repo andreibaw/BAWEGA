@@ -767,23 +767,49 @@ impl AdlSession {
                 }
             }
 
+            // Fan Control: when a 5-point fan_curve is present, don't force legacy FanControl
+            // into ODN_CONTROL_MANUAL (which locks fan speed to i_target_fan_speed).
             if let (Some(f_get), Some(f_set)) = (self.fn_fan_get, self.fn_fan_set) {
                 let mut fan = AdlOdnFanControl::default();
                 if f_get(self.ctx, idx, &mut fan) == ADL_OK {
                     let uses_10khz = fan.i_min_performance_clock >= 10_000;
-                    fan.i_mode = ODN_CONTROL_MANUAL;
-                    if let Some(ac) = prof.acoustic_limit_mhz {
-                        fan.i_min_performance_clock = if uses_10khz { ac * 100 } else { ac };
+                    let cur_ac = if uses_10khz {
+                        fan.i_min_performance_clock / 100
+                    } else {
+                        fan.i_min_performance_clock
+                    };
+                    let changed = prof.acoustic_limit_mhz.map_or(false, |v| v != cur_ac)
+                        || prof
+                            .fan_target_temp
+                            .map_or(false, |v| v != fan.i_target_temperature)
+                        || prof.fan_min_limit.map_or(false, |v| v != fan.i_min_fan_limit);
+
+                    if !prof.fan_curve.is_empty() && fan.i_mode == ODN_CONTROL_MANUAL {
+                        fan.i_mode = ODN_CONTROL_DEFAULT;
+                        if f_set(self.ctx, idx, &mut fan) != ADL_OK {
+                            fan.i_mode = ODN_CONTROL_AUTO;
+                            let _ = f_set(self.ctx, idx, &mut fan);
+                        }
+                        let _ = f_get(self.ctx, idx, &mut fan);
                     }
-                    if let Some(tt) = prof.fan_target_temp {
-                        fan.i_target_temperature = tt;
-                    }
-                    if let Some(mf) = prof.fan_min_limit {
-                        fan.i_min_fan_limit = mf;
-                    }
-                    let rc = f_set(self.ctx, idx, &mut fan);
-                    if rc != ADL_OK {
-                        errors.push(format!("FanControl_Set (rc={})", rc));
+
+                    if changed || prof.fan_curve.is_empty() {
+                        if prof.fan_curve.is_empty() {
+                            fan.i_mode = ODN_CONTROL_MANUAL;
+                        }
+                        if let Some(ac) = prof.acoustic_limit_mhz {
+                            fan.i_min_performance_clock = if uses_10khz { ac * 100 } else { ac };
+                        }
+                        if let Some(tt) = prof.fan_target_temp {
+                            fan.i_target_temperature = tt;
+                        }
+                        if let Some(mf) = prof.fan_min_limit {
+                            fan.i_min_fan_limit = mf;
+                        }
+                        let rc = f_set(self.ctx, idx, &mut fan);
+                        if rc != ADL_OK {
+                            errors.push(format!("FanControl_Set (rc={})", rc));
+                        }
                     }
                 }
             }
