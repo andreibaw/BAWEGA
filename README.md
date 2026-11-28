@@ -1,5 +1,6 @@
 # BAWEGA
 
+![UI](image/image.png)
 A terminal GPU monitor and OverdriveN tuner for AMD Radeon Vega 64/56 cards on Windows, written in Rust.
 
 It talks directly to AMD's Adrenalin driver (`atiadlxx.dll`) so you can monitor temps, power, clocks, and fan curves in real time, tweak P-states and limits, or apply saved profiles from the command line without opening Adrenalin or OverdriveNTool.
@@ -39,3 +40,31 @@ You need Rust and the Visual Studio C++ Build Tools (for the Windows MSVC linker
 git clone <your-repo-url>
 cd bawega
 cargo build --release
+```
+
+```powershell
+BAWEGA - Tuner and Monitor software for Vega 64/56 GPUs
+Created by AndreiBaw
+
+
+Usage:
+  bawega.exe                         Launch interactive TUI
+  bawega.exe --profile <name>        Apply profile and verify every value readback
+  bawega.exe --verify <name>         Check if live GPU matches saved profile
+  bawega.exe --reset                 Reset GPU to driver defaults
+  bawega.exe --list                  List profiles in profiles.json
+  bawega.exe --gpu <index> ...       Target specific AMD GPU (default 0)
+
+Scriptable Telemetry Queries (prints raw value; multiple flags allowed):
+  --json                             Dump full live snapshot & profile as JSON
+  --gpucount | --gpuname | --activeprofile
+  --coretemp | --hotspottemp | --hbmtemp | --vrmcoretemp | --vrmmemtemp | --vrsoctemp
+  --coreclock | --memclock | --gpuload | --corepstate | --mempstate
+  --vddc | --memvolt | --pcielanes | --pciemaxlanes | --pciespeed
+  --power | --chippower | --vramused | --vramtotal | --vrampct
+  --fanrpm | --fanpct | --throttled
+  --powertarget | --maxtemp | --timinglevel | --zerorpm
+  --acousticlimit | --targettemp | --minfan
+  --gpupstates | --gpupstate <0-7>   --mempstates | --mempstatecfg <0-3>
+  --fancurve | --fancurvept <0-4>
+  ```
