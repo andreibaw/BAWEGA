@@ -476,6 +476,19 @@ impl AdlSession {
                 }
             }
 
+            // Resolve active GPU P-state by matching live core clock against enabled states
+            if snap.core_clock_mhz > 0.0 && !snap.profile.gpu_pstates.is_empty() {
+                if let Some(best) = snap
+                    .profile
+                    .gpu_pstates
+                    .iter()
+                    .filter(|p| p.enabled)
+                    .min_by_key(|p| (p.clock_mhz - snap.core_clock_mhz.round() as i32).abs())
+                {
+                    snap.active_core_pstate = best.level as i32;
+                }
+            }
+
             // Resolve active Memory P-state against enabled states (Vega reports 0 when P0-P2 are OFF)
             if snap.mem_clock_mhz > 0.0 && !snap.profile.mem_pstates.is_empty() {
                 if let Some(best) = snap
