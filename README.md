@@ -68,3 +68,7 @@ Scriptable Telemetry Queries (prints raw value; multiple flags allowed):
   --gpupstates | --gpupstate <0-7>   --mempstates | --mempstatecfg <0-3>
   --fancurve | --fancurvept <0-4>
   ```
+
+## License
+
+[MIT](LICENSE)
